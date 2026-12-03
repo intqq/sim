@@ -43,7 +43,7 @@ def run_one(integrator_name: str, dt: float, tag: str) -> tuple[pd.DataFrame, di
     rows = []
     start = time.perf_counter()
     for step in range(n_steps + 1):
-        if step > 0:
+        if step < n_steps:
             mujoco.mj_step(model, data)
         c1 = body_point(model, data, "coupler", 2.5 * 0.1)
         c2 = body_point(model, data, "rocker", 2.5 * 0.1)
