@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mujoco model="chebyshev_lambda_model_b">
+  <compiler angle="radian" autolimits="true"/>
+  <option timestep="0.0001" gravity="0 0 0" integrator="implicitfast"
+          solver=" Newton" iterations="100" tolerance="1e-10"/>
+  <default>
+    <joint type="hinge" axis="0 0 1" damping="0" armature="0"/>
+    <geom contype="0" conaffinity="0" group="1" rgba="0.25 0.55 0.85 1"/>
+  </default>
+
+  <worldbody>
+    <body name="ground_marker_o1" pos="0 0 0">
+      <geom name="ground_o1" type="sphere" size="0.008" rgba="0.1 0.1 0.1 1"/>
+    </body>
+    <body name="ground_marker_o2" pos="0.2 0 0">
+      <geom name="ground_o2" type="sphere" size="0.008" rgba="0.1 0.1 0.1 1"/>
+    </body>
+
+    <!-- Crank O1-B. Its local x axis points from O1 to B at the initial pose. -->
+    <body name="crank" pos="0 0 0">
+      <joint name="crank_hinge" type="hinge" axis="0 0 1"/>
+      <inertial pos="0.05 0 0" mass="0.1"
+                diaginertia="1e-8 8.3333333333e-5 8.3333333333e-5"/>
+      <geom name="crank_visual" type="capsule" fromto="0 0 0 0.1 0 0"
+            size="0.003" rgba="0.85 0.35 0.2 1"/>
+
+      <!-- Coupler is hinged to the crank at B; local x points B-to-P. -->
+      <body name="coupler" pos="0.1 0 0"
+            quat="0.7733421413 0 0 0.6339889056">
+        <joint name="coupler_hinge" type="hinge" axis="0 0 1"/>
+        <inertial pos="0.25 0 0" mass="0.5"
+                  diaginertia="1e-8 0.010416666667 0.010416666667"/>
+        <geom name="coupler_visual" type="capsule" fromto="0 0 0 0.5 0 0"
+              size="0.003" rgba="0.2 0.65 0.35 1"/>
+        <site name="point_p" pos="0.5 0 0" size="0.006"
+              rgba="0.95 0.75 0.1 1"/>
+      </body>
+    </body>
+
+    <!-- Rocker O2-C; initial angle is atan2(sqrt(6), -0.5). -->
+    <body name="rocker" pos="0.2 0 0"
+          quat="0.6339889056 0 0 0.7733421413">
+      <joint name="rocker_hinge" type="hinge" axis="0 0 1"/>
+      <inertial pos="0.125 0 0" mass="0.25"
+                diaginertia="1e-8 0.0013020833333 0.0013020833333"/>
+      <geom name="rocker_visual" type="capsule" fromto="0 0 0 0.25 0 0"
+            size="0.003" rgba="0.55 0.35 0.8 1"/>
+    </body>
+  </worldbody>
+
+  <equality>
+    <!-- Close the four-bar loop by connecting the coupler midpoint to the rocker tip. -->
+    <connect name="loop_closure" body1="coupler" body2="rocker"
+             anchor="0.15 0.244948974278318 0"/>
+  </equality>
+
+  <actuator>
+    <velocity name="crank_velocity" joint="crank_hinge" kv="10"/>
+  </actuator>
+</mujoco>
