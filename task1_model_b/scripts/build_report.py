@@ -15,7 +15,7 @@ from reportlab.platypus import (
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "Task1_Model_B_Report.pdf"
-CSV = ROOT / "results" / "csv" / "experiment_summary.csv"
+CSV = ROOT / "results" / "csv" / "reference_error_summary.csv"
 PLOTS = ROOT / "results" / "plots"
 
 font_dir = Path(matplotlib.get_data_path()) / "fonts" / "ttf"
@@ -44,6 +44,8 @@ def fmt(x, digits=3):
 
 with CSV.open(newline="") as f:
     rows = list(csv.DictReader(f))
+if not rows:
+    raise RuntimeError(f"No experiment error rows found in {CSV}. Run scripts/analyse_results.py first.")
 
 # Only the 20 main matrix runs; reference check is described separately.
 rows = [r for r in rows if r["tag"].startswith(("Euler_", "RK4_", "implicit_", "implicitfast_"))]
