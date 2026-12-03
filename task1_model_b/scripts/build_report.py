@@ -5,6 +5,9 @@ from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import mm
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+import matplotlib
 from reportlab.platypus import (
     SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle,
     Image, PageBreak, KeepTogether
@@ -15,7 +18,13 @@ OUT = ROOT / "Task1_Model_B_Report.pdf"
 CSV = ROOT / "results" / "csv" / "experiment_summary.csv"
 PLOTS = ROOT / "results" / "plots"
 
+font_dir = Path(matplotlib.get_data_path()) / "fonts" / "ttf"
+pdfmetrics.registerFont(TTFont("DejaVu", str(font_dir / "DejaVuSans.ttf")))
+pdfmetrics.registerFont(TTFont("DejaVu-Bold", str(font_dir / "DejaVuSans-Bold.ttf")))
+pdfmetrics.registerFontFamily("DejaVu", normal="DejaVu", bold="DejaVu-Bold", italic="DejaVu", boldItalic="DejaVu-Bold")
 styles = getSampleStyleSheet()
+for _style in styles.byName.values():
+    _style.fontName = "DejaVu"
 styles.add(ParagraphStyle(name="CoverTitle", parent=styles["Title"], fontSize=22, leading=27, alignment=TA_CENTER, spaceAfter=12))
 styles.add(ParagraphStyle(name="CoverSub", parent=styles["Normal"], fontSize=13, leading=18, alignment=TA_CENTER, spaceAfter=8))
 styles.add(ParagraphStyle(name="H1x", parent=styles["Heading1"], fontSize=15, leading=19, spaceBefore=12, spaceAfter=7))
@@ -64,7 +73,7 @@ param_data = [["Parameter", "Chosen value", "Reason"],
 ["kv", "10 N m s/rad", "Moderate actuator gain"],
 ["T_end", "10 s", "Includes startup and sustained motion"]]
 t = Table(param_data, colWidths=[35*mm, 42*mm, 88*mm], repeatRows=1)
-t.setStyle(TableStyle([("BACKGROUND",(0,0),(-1,0),colors.HexColor("#263b53")),("TEXTCOLOR",(0,0),(-1,0),colors.white),("GRID",(0,0),(-1,-1),0.4,colors.grey),("FONTNAME",(0,0),(-1,0),"Helvetica-Bold"),("FONTSIZE",(0,0),(-1,-1),8),("VALIGN",(0,0),(-1,-1),"TOP"),("ROWBACKGROUNDS",(0,1),(-1,-1),[colors.white,colors.HexColor("#edf2f7")]),("LEFTPADDING",(0,0),(-1,-1),6),("RIGHTPADDING",(0,0),(-1,-1),6)]))
+t.setStyle(TableStyle([("BACKGROUND",(0,0),(-1,0),colors.HexColor("#263b53")),("TEXTCOLOR",(0,0),(-1,0),colors.white),("GRID",(0,0),(-1,-1),0.4,colors.grey),("FONTNAME",(0,0),(-1,0),"DejaVu-Bold"),("FONTSIZE",(0,0),(-1,-1),8),("VALIGN",(0,0),(-1,-1),"TOP"),("ROWBACKGROUNDS",(0,1),(-1,-1),[colors.white,colors.HexColor("#edf2f7")]),("LEFTPADDING",(0,0),(-1,-1),6),("RIGHTPADDING",(0,0),(-1,-1),6)]))
 story += [t, Spacer(1, 6),
 P("The resulting moving-link masses are 0.10 kg (crank), 0.50 kg (coupler), and 0.25 kg (rocker). Gravity is disabled. The links are represented as thin uniform rods. The crank is driven by a velocity actuator with torque law tau = kv(omega - crank angular velocity). The initial upper-branch geometry is O1=(0,0), O2=(2a,0), B=(a,0), C=(1.5a, sqrt(6)a), and P=(2a, 2sqrt(6)a). The initial loop-closure residual was 1.48e-13 m.", "Bodyx")]
 
@@ -87,7 +96,7 @@ for r in rows:
         "Yes" if (r["integrator"]=="Euler" and float(r["dt_s"])>=0.01) or (r["integrator"]=="RK4" and float(r["dt_s"])>=0.001) else "No"
     ])
 t = Table(table_data, colWidths=[25*mm,17*mm,25*mm,25*mm,25*mm,20*mm,18*mm], repeatRows=1)
-t.setStyle(TableStyle([("BACKGROUND",(0,0),(-1,0),colors.HexColor("#263b53")),("TEXTCOLOR",(0,0),(-1,0),colors.white),("GRID",(0,0),(-1,-1),0.35,colors.grey),("FONTNAME",(0,0),(-1,0),"Helvetica-Bold"),("FONTSIZE",(0,0),(-1,-1),6.6),("VALIGN",(0,0),(-1,-1),"MIDDLE"),("ROWBACKGROUNDS",(0,1),(-1,-1),[colors.white,colors.HexColor("#edf2f7")]),("LEFTPADDING",(0,0),(-1,-1),3),("RIGHTPADDING",(0,0),(-1,-1),3)]))
+t.setStyle(TableStyle([("BACKGROUND",(0,0),(-1,0),colors.HexColor("#263b53")),("TEXTCOLOR",(0,0),(-1,0),colors.white),("GRID",(0,0),(-1,-1),0.35,colors.grey),("FONTNAME",(0,0),(-1,0),"DejaVu-Bold"),("FONTSIZE",(0,0),(-1,-1),6.6),("VALIGN",(0,0),(-1,-1),"MIDDLE"),("ROWBACKGROUNDS",(0,1),(-1,-1),[colors.white,colors.HexColor("#edf2f7")]),("LEFTPADDING",(0,0),(-1,-1),3),("RIGHTPADDING",(0,0),(-1,-1),3)]))
 story += [t, Spacer(1, 6),
 P("Note: Euler at 0.01 and 0.05 s printed instability warnings. RK4 printed warnings at 0.001, 0.01, and 0.05 s. These warning runs are retained in the table for completeness but should not be interpreted as valid physical predictions.", "Smallx")]
 
@@ -137,7 +146,7 @@ P("source .venv/bin/activate<br/>python scripts/validate_model.py<br/>python scr
 
 def footer(canvas, doc):
     canvas.saveState()
-    canvas.setFont("Helvetica", 8)
+    canvas.setFont("DejaVu", 8)
     canvas.setFillColor(colors.grey)
     canvas.drawString(18*mm, 12*mm, "Simulation of Robotic Systems — Assignment 1, Model B")
     canvas.drawRightString(A4[0]-18*mm, 12*mm, f"Page {doc.page}")
