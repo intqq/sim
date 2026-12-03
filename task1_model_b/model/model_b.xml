@@ -26,7 +26,7 @@
 
       <!-- Coupler is hinged to the crank at B; local x points B-to-P. -->
       <body name="coupler" pos="0.1 0 0"
-            quat="0.7733421413 0 0 0.6339889056">
+            quat="0.7745966692 0 0 0.6324555320">
         <joint name="coupler_hinge" type="hinge" axis="0 0 1"/>
         <inertial pos="0.25 0 0" mass="0.5"
                   diaginertia="1e-8 0.010416666667 0.010416666667"/>
@@ -39,7 +39,7 @@
 
     <!-- Rocker O2-C; initial angle is atan2(sqrt(6), -0.5). -->
     <body name="rocker" pos="0.2 0 0"
-          quat="0.6339889056 0 0 0.7733421413">
+          quat="0.6324555320 0 0 0.7745966692">
       <joint name="rocker_hinge" type="hinge" axis="0 0 1"/>
       <inertial pos="0.125 0 0" mass="0.25"
                 diaginertia="1e-8 0.0013020833333 0.0013020833333"/>
