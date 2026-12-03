@@ -2,7 +2,7 @@
 <mujoco model="chebyshev_lambda_model_b">
   <compiler angle="radian" autolimits="true"/>
   <option timestep="0.0001" gravity="0 0 0" integrator="implicitfast"
-          solver=" Newton" iterations="100" tolerance="1e-10"/>
+          solver="Newton" iterations="100" tolerance="1e-10"/>
   <default>
     <joint type="hinge" axis="0 0 1" damping="0" armature="0"/>
     <geom contype="0" conaffinity="0" group="1" rgba="0.25 0.55 0.85 1"/>
