@@ -17,16 +17,17 @@ def run_case(dt=5e-4, kv=10.0, perturb=0.0, disable_loop=False, duration=2.0):
     model.opt.timestep = dt
     model.opt.integrator = mujoco.mjtIntegrator.mjINT_IMPLICITFAST
     model.actuator_gainprm[0, 0] = kv
-    if disable_loop:
-        model.eq_active[0] = 0
 
     data = mujoco.MjData(model)
+    if disable_loop:
+        # Equality activation is runtime state stored in MjData, not MjModel.
+        data.eq_active[0] = 0
+
     data.ctrl[0] = 1.0
     data.qpos[0] += perturb
     mujoco.mj_forward(model, data)
 
     max_closure = 0.0
-    max_p = 0.0
     p0 = point(model, data, "coupler", 0.5)
     max_p_deviation = 0.0
     steps = round(duration / dt)
@@ -36,9 +37,8 @@ def run_case(dt=5e-4, kv=10.0, perturb=0.0, disable_loop=False, duration=2.0):
         c1 = point(model, data, "coupler", 0.25)
         c2 = point(model, data, "rocker", 0.25)
         p = point(model, data, "coupler", 0.5)
-        closure = np.linalg.norm(c1 - c2)
-        max_closure = max(max_closure, closure)
-        max_p_deviation = max(max_p_deviation, np.linalg.norm(p - p0))
+        max_closure = max(max_closure, float(np.linalg.norm(c1 - c2)))
+        max_p_deviation = max(max_p_deviation, float(np.linalg.norm(p - p0)))
         if not np.isfinite(data.qpos).all() or not np.isfinite(data.qvel).all():
             break
 
