@@ -1,31 +1,50 @@
-# Task 1 — Model B: Chebyshev Lambda Mechanism
+# Assignment 1 — Model B: Chebyshev Lambda Mechanism
 
-A reproducible MuJoCo study of numerical integrators and time-step effects for the closed-chain Chebyshev lambda mechanism.
+**Course:** Simulation of Robotic Systems  
+**Assignment:** 1 — Influence of the numerical integrator and time step on simulation results  
+**Variant:** Model B — Chebyshev lambda mechanism
 
-## Status
+This folder contains the complete source project for Assignment 1. It is intentionally isolated from other course assignments.
 
-This is the initial project scaffold. The geometry and physical parameters below are **working baseline assumptions**, not values supplied by the instructor. Validate the compiled model and initial constraint residual before treating results as report-ready.
+## Project structure
 
-## Baseline assumptions
+```text
+task1_model_b/
+├── model/
+│   └── model_b.xml
+├── scripts/
+│   ├── config.py
+│   ├── validate_model.py
+│   ├── run_experiments.py
+│   ├── analyse_results.py
+│   ├── supplementary_tests.py
+│   └── build_report.py
+├── results/
+│   ├── csv/             # Generated locally; excluded from Git
+│   └── plots/           # Generated locally; excluded from Git
+├── requirements.txt
+└── README.md
+```
 
-| Parameter | Value | Rationale |
-|---|---:|---|
-| (a) | 0.1 m | Compact, well-scaled geometry |
-| (ho) | 1 kg/m | Simple linear density for uniform rods |
-| (omega) | 1 rad/s | Moderate commanded crank speed |
-| (k_v) | 10 N·m·s/rad | Initial velocity-servo gain; test sensitivity |
-| (T_{end}) | 10 s | About 1.59 commanded crank revolutions |
+## Model and parameter assumptions
 
-Geometry:
-- Ground: (O_1O_2=2a)
-- Crank: (O_1B=a)
-- Coupler: (BP=5a), with rocker point C at its midpoint
-- Rocker: (O_2C=2.5a)
-- Initial assembly branch: upper branch, with (O_1=(0,0)), (O_2=(2a,0)), (B=(a,0)), (C=(1.5a,\sqrt{6}a)), and (P=(2a,2\sqrt{6}a))
+The model is a planar four-bar Chebyshev lambda mechanism. The ground link is (O_1O_2=2a), crank (O_1B=a), coupler (BP=5a), and rocker (O_2C=2.5a), with C at the coupler midpoint.
 
-## Environment
+The assignment materials did not specify a separate numerical parameter set for Model B. The study therefore uses these **representative assumptions**, not instructor-provided values:
 
-Use Python 3.12 in a virtual environment. From the repository root in Codespaces:
+| Parameter | Value |
+|---|---:|
+| (a) | 0.1 m |
+| Linear density (ho) | 1.0 kg/m |
+| Commanded angular speed (omega) | 1.0 rad/s |
+| Velocity actuator gain (k_v) | 10 N·m·s/rad |
+| Simulation duration | 10 s |
+
+Gravity and contact are disabled. The loop is closed with a connect equality constraint at C.
+
+## Environment setup
+
+Run these commands from the repository root:
 
 ```bash
 cd task1_model_b
@@ -35,45 +54,43 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-If venv creation reports that ensurepip is missing, install the matching OS package (on Ubuntu, usually `sudo apt install python3.12-venv`) and retry.
+## Run the workflow
 
-Verify:
+Run from inside `task1_model_b/` with the virtual environment activated:
 
 ```bash
-python -c "import mujoco, numpy, scipy, matplotlib, pandas; print('MuJoCo', mujoco.__version__)"
+python scripts/validate_model.py
+python scripts/run_experiments.py
+python scripts/analyse_results.py
+python scripts/supplementary_tests.py
+python scripts/build_report.py
 ```
 
-## Run order
+The report builder expects the experiment CSV summaries and plot files to exist. If simulations have already been run, **do not rerun them just to rebuild the PDF**; run the analysis and report-builder scripts.
 
-1. Validate model compilation and initial geometry:
-   ```bash
-   python scripts/validate_model.py
-   ```
-2. Run the integrator/time-step experiment:
-   ```bash
-   python scripts/run_experiments.py
-   ```
-3. Generate comparison plots:
-   ```bash
-   python scripts/analyse_results.py
-   ```
+The final PDF is generated locally as:
 
-The default experiment uses Euler, RK4, implicit, and implicitfast with time steps (10^{-4}), (5\times10^{-4}), (10^{-3}), (10^{-2}), and (5\times10^{-2}) s. RK4 at (10^{-4}) s is the provisional reference; a second RK4 run at (5\times10^{-5}) s checks reference convergence.
+`Task1_Model_B_Report.pdf`
 
-## Outputs
+## Experiment design
 
-- `results/csv/`: trajectories and experiment summary
-- `results/plots/`: error, constraint residual and timing plots
+Four MuJoCo integrators are compared: Euler, RK4, implicit, and implicitfast. Five time steps are used: 0.0001, 0.0005, 0.001, 0.01, and 0.05 s. RK4 at 0.0001 s is the reference, checked against RK4 at 0.00005 s.
 
-## Important interpretation notes
+The analysis considers endpoint P trajectory error, crank-angle error, loop-closure residual, computation time, and instability warnings. A finite output file does not by itself prove a simulation is physically valid.
 
-- The actuator supplies energy, so total mechanical energy is **not expected to be conserved**. Do not use energy conservation as the sole accuracy test.
-- Compare end-point P trajectory, crank motion, actuator torque, equality-constraint residual, and wall-clock computation time.
-- Compare runs at common timestamps. The analysis script interpolates each trajectory onto the reference timestamps.
-- A large time step may produce a poor or unstable result; this must be established from actual data, not assumed.
-- MuJoCo's equality constraint solver affects the observed constraint residual. Keep solver settings identical between runs.
-- The model uses a connect equality constraint at C, with MuJoCo default equality/solver parameters.
+## Generated outputs
+
+- `results/csv/experiment_summary.csv`
+- `results/csv/reference_error_summary.csv`
+- Individual trajectory CSV files in `results/csv/`
+- `results/plots/p_rms_error_vs_dt.png`
+- `results/plots/p_max_error_vs_dt.png`
+- `results/plots/computation_time_vs_dt.png`
+- `Task1_Model_B_Report.pdf`
+
+Generated outputs are excluded from Git to avoid committing large data files. Keep a local copy of the final PDF and submit it separately through the university's submission system. If the instructor requests raw data, provide the relevant CSV summaries or a compressed archive.
 
 ## Reproducibility
 
-Record the output of `python --version`, `python -c "import mujoco; print(mujoco.__version__)"`, and the Git commit used for each final experiment. Do not edit the baseline parameters silently: change them in `scripts/config.py` and document the reason.
+The project was developed with Python 3.12.3 and MuJoCo 3.17.0. Record the current Git commit and software versions when archiving a final run.
+
